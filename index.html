@@ -473,6 +473,7 @@
   <script>
     const ORDERS_KEY = "laundry_pro_orders_saved";
     const CURRENCY_KEY = "laundry_pro_currency_v1";
+    const FIREBASE_ORDERS_URL = "https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders.json";
 
     const SERVICES = [
       { name: "غسيل وكي", price: 15, label: "غسيل وكي (15)" },
@@ -518,6 +519,46 @@
     let adminPayMethod = "نقداً (كاش)";
     let custPayMethod = "دفع عند الاستلام";
 
+    function formatMoney(v) {
+      return `${Number(v || 0).toFixed(2)} ${currency}`;
+    }
+
+    function saveAllData() {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      if (saveIndicator) {
+        saveIndicator.textContent = "تم الحفظ محلياً وجارٍ المزامنة...";
+      }
+    }
+
+    async function syncOrdersFromFirebase() {
+      try {
+        const res = await fetch(FIREBASE_ORDERS_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) {
+          orders = [];
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+          render();
+          if (saveIndicator) saveIndicator.textContent = "متصل بالسحابة ✓";
+          return;
+        }
+
+        const cloudOrders = Object.entries(data).map(([firebaseKey, item]) => ({
+          ...item,
+          firebaseKey,
+          id: String(item.id || firebaseKey)
+        }));
+
+        cloudOrders.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+        orders = cloudOrders;
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+        render();
+        if (saveIndicator) saveIndicator.textContent = "متصل بالسحابة ✓";
+      } catch (e) {
+        if (saveIndicator) saveIndicator.textContent = "وضع محلي (تعذر الاتصال بالسحابة)";
+      }
+    }
+
     function isCustomerView() {
       return new URLSearchParams(window.location.search).get("view") === "customer";
     }
@@ -543,26 +584,17 @@
         `<button type="button" class="chip" data-s="${s.name}" data-p="${s.price}">${s.label}</button>`
       ).join("");
 
-      chipsWrap.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          serviceI.value = btn.dataset.s;
-          priceI.value = btn.dataset.p;
+      if (!priceI.value) priceI.value = SERVICES[0].price;
+
+      chipsWrap.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          serviceI.value = chip.dataset.s;
+          priceI.value = chip.dataset.p;
           chipsWrap.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          btn.classList.add("active");
+          chip.classList.add("active");
           updateCalc();
         });
       });
-
-      if (!priceI.value) priceI.value = SERVICES[0].price;
-    }
-
-    function formatMoney(val) {
-      return `${Number(val || 0).toFixed(2)} ${currency}`;
-    }
-
-    function saveAllData() {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      if (saveIndicator) saveIndicator.textContent = "تم الحفظ تلقائياً ✓";
     }
 
     function calc(q, p, d, pa) {
@@ -611,14 +643,7 @@
       paidI.value = "0";
       statusI.value = "pending";
       noteI.value = "";
-      adminPayMethod = "نقداً (كاش)";
-      document.querySelectorAll("#admin-pay-methods .pay-opt").forEach((b, i) => b.classList.toggle("active", i === 0));
-      document.querySelectorAll("#admin-service-chips .chip").forEach(c => c.classList.remove("active"));
-      msgEl.className = "msg";
-      updateCalc();
-    }
-
-    function addOrder() {
+      adminPayMethasync function addOrder() {
       const name = nameI.value.trim();
       const c = calc(qtyI.value, priceI.value, discI.value, paidI.value);
       if (!name) return showMsg(msgEl, "اكتب اسم العميل أولاً.", "err");
@@ -627,7 +652,7 @@
       let chosenStatus = statusI.value;
       if (chosenStatus === "ready" && c.due === 0) chosenStatus = "closed";
 
-      orders.unshift({
+      const createdOrder = {
         id: Date.now().toString(),
         name,
         code: codeI.value.trim() || "#" + (orders.length + 101),
@@ -640,15 +665,25 @@
         status: chosenStatus,
         note: noteI.value.trim(),
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-      });
+      };
 
+      orders.unshift(createdOrder);
       saveAllData();
       render();
       resetForm();
       showMsg(msgEl, "تم حفظ الطلب بنجاح!", "ok");
+
+      try {
+        await fetch(FIREBASE_ORDERS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(createdOrder)
+        });
+        await syncOrdersFromFirebase();
+      } catch (e) {}
     }
 
-    function submitCustomerOrder() {
+    async function submitCustomerOrder() {
       const cName = cNameI.value.trim();
       const cPhone = cPhoneI.value.trim();
       if (!cName || !cPhone) return showMsg(custMsgEl, "يرجى إدخال اسمك ورقم الجوال.", "err");
@@ -657,7 +692,7 @@
       const unitPrice = Number(selectedOpt?.dataset?.p || 0);
       const qty = Math.max(1, Number(cQtyI.value) || 1);
 
-      orders.unshift({
+      const createdCustOrder = {
         id: Date.now().toString(),
         name: cName,
         code: cPhone,
@@ -670,8 +705,9 @@
         status: "pending",
         note: cNoteI.value.trim() ? `طلب زبون — ${cNoteI.value.trim()}` : "طلب مرسل من نموذج الزبون",
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-      });
+      };
 
+      orders.unshift(createdCustOrder);
       saveAllData();
       render();
       cNameI.value = "";
@@ -680,23 +716,55 @@
       cNoteI.value = "";
       updateCustomerCalc();
       showMsg(custMsgEl, "تم إرسال طلبك بنجاح إلى المغسلة!", "ok");
+
+      try {
+        await fetch(FIREBASE_ORDERS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(createdCustOrder)
+        });
+        await syncOrdersFromFirebase();
+      } catch (e) {}
     }
 
     window.payAndCloseOrder = function(id) {
+      let updatedOrder = null;
       orders = orders.map(o => {
         if (o.id !== id) return o;
         const c = calc(o.qty, o.price, o.disc, o.paid);
         if (c.due > 0 && !confirm(`المتبقي: ${formatMoney(c.due)}. تأكيد التحصيل وإغلاق الطلب؟`)) return o;
-        return { ...o, paid: c.tot, status: "closed" };
+        updatedOrder = { ...o, paid: c.tot, status: "closed" };
+        return updatedOrder;
       });
       saveAllData();
       render();
+
+      if (updatedOrder?.firebaseKey) {
+        fetch(`https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders/${updatedOrder.firebaseKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paid: updatedOrder.paid, status: "closed" })
+        }).catch(() => {});
+      }
     };
 
     window.markReady = function(id) {
-      orders = orders.map(o => o.id === id ? { ...o, status: "ready" } : o);
+      let updatedOrder = null;
+      orders = orders.map(o => {
+        if (o.id !== id) return o;
+        updatedOrder = { ...o, status: "ready" };
+        return updatedOrder;
+      });
       saveAllData();
       render();
+
+      if (updatedOrder?.firebaseKey) {
+        fetch(`https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders/${updatedOrder.firebaseKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "ready" })
+        }).catch(() => {});
+      }
     };
 
     window.printOrderReceipt = function(id) {
@@ -773,9 +841,12 @@
           </li>
         `;
       }).join("") : `<li class="item" style="text-align:center;color:#64748b;">لا توجد طلبات مطابقة.</li>`;
-    }
-
-    currencySel.value = currency;
+    }od = "نقداً (كاش)";
+      document.querySelectorAll("#admin-pay-methods .pay-opt").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#admin-service-chips .chip").forEach(c => c.classList.remove("active"));
+      msgEl.className = "msg";
+      updateCalc();
+    }currencySel.value = currency;
     currencySel.addEventListener("change", () => {
       currency = currencySel.value;
       localStorage.setItem(CURRENCY_KEY, currency);
@@ -846,6 +917,8 @@
     updateCalc();
     updateCustomerCalc();
     render();
+    syncOrdersFromFirebase();
+    setInterval(syncOrdersFromFirebase, 5000);
   </script>
 </body>
 </html>
