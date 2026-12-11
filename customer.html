@@ -191,22 +191,23 @@
       el.addEventListener("input", updateSummary);
     });
 
-    document.getElementById("send-btn").addEventListener("click", () => {
-      const name = cName.value.trim();
-      const phone = cPhone.value.trim();
-      if (!name || !phone) {
-        msgEl.textContent = "يرجى إدخال الاسم ورقم الجوال.";
+   const FIREBASE_DB_URL = "https://laundry-pro-c1588-default-rtdb.firebaseio.com";
+
+document.getElementById("send-btn").addEventListener("click", async () => {
+    const name = cName.value.trim();
+    const phone = cPhone.value.trim();
+    if (!name || !phone) {
+        msgEl.textContent = "يرجى إدخال الاسم ورقم الجوال";
         msgEl.className = "msg err";
         return;
-      }
+    }
 
-      const unit = Number(cService.options[cService.selectedIndex]?.dataset?.p || 0);
-      const qty = Math.max(1, Number(cQty.value) || 1);
-      const shamRef = cShamRef.value.trim();
-      const isSham = selectedMethod === "شام كاش (ShamCash)";
+    const unit = Number(cService.options[cService.selectedIndex].dataset.p) || 0;
+    const qty = Math.max(1, Number(cQty.value) || 1);
+    const shamRef = cShamRef.value.trim();
+    const isSham = selectedMethod.includes("شام كاش") || selectedMethod.toLowerCase().includes("sham");
 
-      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-      orders.unshift({
+    const newOrder = {
         id: Date.now().toString(),
         name,
         code: phone,
@@ -220,23 +221,40 @@
         paymentVerified: false,
         status: "pending",
         note: [
-          "طلب زبون",
-          isSham && shamRef ? `إشعار شام كاش: ${shamRef}` : "",
-          cNote.value.trim()
-        ].filter(Boolean).join(" — "),
-        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-      });
+            "طلب زبون",
+            isSham && shamRef ? `إشعار شام كاش: ${shamRef}` : "",
+            cNote.value.trim()
+        ].filter(Boolean).join(" - "),
+        time: new Date().toLocaleTimeString("ar-EG")
+    };
 
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      cName.value = "";
-      cPhone.value = "";
-      cQty.value = "1";
-      cShamRef.value = "";
-      cNote.value = "";
-      updateSummary();
-      msgEl.textContent = "تم إرسال طلبك بنجاح إلى المغسلة!";
-      msgEl.className = "msg ok";
-    });
+    // حفظ احتياطي محلي
+    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    orders.unshift(newOrder);
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/orders.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newOrder)
+        });
+        if (!res.ok) throw new Error("Firebase error");
+
+        cName.value = "";
+        cPhone.value = "";
+        cQty.value = "1";
+        cShamRef.value = "";
+        cNote.value = "";
+        updateSummary();
+
+        msgEl.textContent = "تم إرسال طلبك بنجاح إلى المغسلة";
+        msgEl.className = "msg ok";
+    } catch (err) {
+        msgEl.textContent = "تم حفظ الطلب محلياً، لكن تعذر إرساله للخادم الآن";
+        msgEl.className = "msg err";
+    }
+});
 
     updateSummary();
   </script>
