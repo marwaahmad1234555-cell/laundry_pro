@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Pro — نظام إدارة المغاسل والطلبات</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #15803d;
+      --warn-bg: #fef3c7;
+      --warn-fg: #b45309;
+      --info-bg: #dbeafe;
+      --info-fg: #1d4ed8;
+      --err-bg: #fee2e2;
+      --err-fg: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .wrap { max-width: 1180px; margin: auto; }
+    .wrap.customer-only-wrap { max-width: 640px; }
+
+    .top {
+      background: linear-gradient(125deg, #0f172a 0%, #0f766e 65%, #0d9488 100%);
+      color: #fff;
+      padding: 22px 26px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .top h1 { font-size: 1.55rem; }
+    .top p { color: #e2e8f0; font-size: 0.92rem; margin-top: 4px; }
+    .top-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .currency-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .currency-box select {
+      width: auto;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .pill-status {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: bold;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .st-box {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 14px;
+      border-top: 4px solid var(--primary);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .st-box small { color: var(--muted); font-weight: bold; font-size: 0.83rem; }
+    .st-box strong { display: block; font-size: 1.38rem; margin-top: 6px; }
+
+    .grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; align-items: start; }
+    .grid.customer-mode { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .card-head h2 { font-size: 1.15rem; }
+
+    .btn-lite {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-lite:hover { background: #e2e8f0; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip:hover { background: #ccfbf1; border-color: var(--primary); color: var(--primary-dark); }
+    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pay-opt {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text);
+    }
+    .pay-opt.active {
+      background: #ccfbf1;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .sum {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .sum div { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
+    .sum .big {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--primary-dark);
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+    }
+
+    .due-ok { color: var(--ok-fg); font-weight: bold; }
+    .due-warn { color: var(--err-fg); font-weight: bold; }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-main:hover { filter: brightness(1.05); }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-fg); }
+    .msg.err { display: block; background: var(--err-bg); color: var(--err-fg); }
+
+    .list { list-style: none; display: flex; flex-direction: column; gap: 11px; max-height: 640px; overflow-y: auto; }
+    .item {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      background: #fff;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .tag { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: bold; white-space: nowrap; }
+    .pending { background: var(--warn-bg); color: var(--warn-fg); }
+    .ready { background: var(--info-bg); color: var(--info-fg); }
+    .closed { background: var(--ok-bg); color: var(--ok-fg); }
+
+    .meta {
+      font-size: 0.85rem;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .note-box {
+      background: #f8fafc;
+      border-right: 3px solid var(--primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .acts button {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .acts button:hover { background: #e2e8f0; }
+    .acts button.close-btn { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .acts button.close-btn:hover { background: var(--primary-dark); }
+
+    .hidden-section { display: none !important; }
+
+    @media (max-width: 880px) { .stats { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) { .stats, .row2, .pay-methods { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app-wrap">
+    <header class="top" id="admin-header">
+      <div>
+        <h1>🧺 Laundry Pro</h1>
+        <p>نظام إدارة المغاسل والطلبات — واجهة استخدام يومية منظمة</p>
+      </div>
+      <div class="top-tools">
+        <div class="currency-box">
+          <label for="currency-sel" style="color:#fff;margin:0;">العملة:</label>
+          <select id="currency-sel">
+            <option value="ل.س">ل.س</option>
+            <option value="$">$</option>
+            <option value="ر.س">ر.س</option>
+          </select>
+        </div>
+        <button type="button" class="btn-lite" id="copy-customer-link">🔗 نسخ رابط الزبون</button>
+        <button type="button" class="btn-lite" id="open-customer-view">🛍️ عرض واجهة الزبون</button>
+        <div class="pill-status" id="save-indicator">حفظ تلقائي مفعّل ✓</div>
+      </div>
+    </header>
+
+    <section class="stats" id="admin-stats" aria-label="إحصائيات الطلبات">
+      <div class="st-box"><small>إجمالي الطلبات</small><strong id="s-total">0</strong></div>
+      <div class="st-box"><small>الطلبات الجاهزة</small><strong id="s-ready">0</strong></div>
+      <div class="st-box"><small>إجمالي المبالغ</small><strong id="s-rev">0.00</strong></div>
+      <div class="st-box"><small>المتبقي على العملاء</small><strong id="s-due">0.00</strong></div>
+    </section>
+
+    <main class="grid" id="main-grid">
+      <section class="card" id="admin-form-card" aria-label="نموذج إضافة طلب">
+        <div class="card-head">
+          <h2>➕ إضافة طلب جديد</h2>
+          <button type="button" class="btn-lite" id="btn-reset">تفريغ الحقول</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="name">اسم العميل *</label>
+            <input type="text" id="name" placeholder="مثال: أحمد محمد" />
+          </div>
+          <div>
+            <label for="code">رقم الجوال / الكود</label>
+            <input type="text" id="code" placeholder="مثال: #101" />
+          </div>
+        </div>
+
+        <div class="chips" id="admin-service-chips" aria-label="اختصارات سريعة"></div>
+
+        <div class="row2">
+          <div>
+            <label for="service">نوع الخدمة</label>
+            <select id="service"></select>
+          </div>
+          <div>
+            <label for="qty">عدد القطع</label>
+            <input type="number" id="qty" min="1" value="1" />
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button type="button" class="chip" id="q-minus">- تقليل</button>
+              <button type="button" class="chip" id="q-plus">+ زيادة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="price">سعر القطعة *</label>
+            <input type="number" id="price" min="0" step="0.5" placeholder="15" />
+          </div>
+          <div>
+            <label for="disc">الخصم</label>
+            <input type="number" id="disc" min="0" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="paid">المبلغ المدفوع</label>
+            <input type="number" id="paid" min="0" step="0.5" value="0" />
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button type="button" class="chip" id="p-full">دفع كامل</button>
+              <button type="button" class="chip" id="p-zero">آجل (0)</button>
+            </div>
+          </div>
+          <div>
+            <label for="status">حالة الطلب</label>
+            <select id="status">
+              <option value="pending">قيد التنفيذ</option>
+              <option value="ready">جاهز</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>طريقة الدفع</label>
+          <div class="pay-methods" id="admin-pay-methods">
+            <button type="button" class="pay-opt active" data-pay="نقداً (كاش)">💵 نقداً (كاش)</button>
+            <button type="button" class="pay-opt" data-pay="محفظة إلكترونية / تحويل">📲 محفظة / تحويل</button>
+            <button type="button" class="pay-opt" data-pay="بطاقة">💳 بطاقة</button>
+            <button type="button" class="pay-opt" data-pay="دفع عند الاستلام">🕒 عند الاستلام</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="note">ملاحظات</label>
+          <input type="text" id="note" placeholder="مثال: بدون عصر، إزالة بقعة" />
+        </div>
+
+        <div class="sum">
+          <div><span>المجموع الفرعي:</span><strong id="c-sub">0.00</strong></div>
+          <div><span>الخصم:</span><strong id="c-disc">0.00</strong></div>
+          <div class="big"><span>الإجمالي النهائي:</span><strong id="c-tot">0.00</strong></div>
+          <div><span>المتبقي:</span><strong id="c-due" class="due-warn">0.00</strong></div>
+        </div>
+
+        <button type="button" class="btn-main" id="save-btn">💾 حفظ وإضافة الطلب</button>
+        <div id="msg" class="msg"></div>
+      </section><section class="card" id="admin-orders-card" aria-label="سجل الطلبات">
+        <div class="card-head">
+          <h2>📋 سجل الطلبات</h2>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <input type="text" id="search" placeholder="ابحث بالاسم أو الكود أو الخدمة أو طريقة الدفع..." style="flex:1;min-width:170px;" />
+          <button type="button" class="chip fbtn active" data-f="all">الكل</button>
+          <button type="button" class="chip fbtn" data-f="pending">قيد التنفيذ</button>
+          <button type="button" class="chip fbtn" data-f="ready">جاهزة</button>
+          <button type="button" class="chip fbtn" data-f="closed">مغلقة</button>
+        </div>
+
+        <ul class="list" id="list"></ul>
+      </section>
+
+      <section class="card" id="customer-card" aria-label="نموذج طلب الزبون" style="grid-column: 1 / -1;">
+        <div class="card-head">
+          <h2>🛍️ نموذج طلب الزبون (إرسال طلب خدمة)</h2>
+          <button type="button" class="btn-lite hidden-section" id="back-to-admin-btn">↩️ العودة للوحة المغسلة</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="c-name">اسم الزبون *</label>
+            <input type="text" id="c-name" placeholder="اكتب اسمك هنا" />
+          </div>
+          <div>
+            <label for="c-phone">رقم الجوال *</label>
+            <input type="text" id="c-phone" placeholder="مثال: 0991234567" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="c-service">اختر الخدمة</label>
+            <select id="c-service"></select>
+          </div>
+          <div>
+            <label for="c-qty">عدد القطع</label>
+            <input type="number" id="c-qty" min="1" value="1" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label>طريقة الدفع المفضّلة</label>
+          <div class="pay-methods" id="cust-pay-methods">
+            <button type="button" class="pay-opt active" data-cpay="دفع عند الاستلام">🕒 دفع عند الاستلام</button>
+            <button type="button" class="pay-opt" data-cpay="محفظة إلكترونية / تحويل">📲 محفظة / تحويل</button>
+            <button type="button" class="pay-opt" data-cpay="نقداً (كاش)">💵 نقداً (كاش)</button>
+            <button type="button" class="pay-opt" data-cpay="بطاقة">💳 بطاقة</button>
+          </div>
+        </div>
+
+        <div id="transfer-box" class="note-box hidden-section" style="margin-bottom:12px;">
+          <strong>بيانات التحويل / المحفظة:</strong> يرجى إرسال المبلغ وحفظ رقم العملية، وسيقوم فريق المغسلة بتأكيد الدفع فور استلام الطلب.
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="c-note">ملاحظات أو موعد الاستلام المفضّل</label>
+          <input type="text" id="c-note" placeholder="مثال: استلام من المنزل أو بدون عصر" />
+        </div>
+
+        <div class="sum">
+          <div><span>السعر التقديري للقطعة:</span><strong id="cust-unit">0.00</strong></div>
+          <div><span>طريقة الدفع المختارة:</span><strong id="cust-pay-label">دفع عند الاستلام</strong></div>
+          <div class="big"><span>الإجمالي التقديري للطلب:</span><strong id="cust-total">0.00</strong></div>
+        </div>
+
+        <button type="button" class="btn-main" id="cust-submit-btn">📨 إرسال طلب الزبون إلى المغسلة</button>
+        <div id="cust-msg" class="msg"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ORDERS_KEY = "laundry_pro_orders_saved";
+    const CURRENCY_KEY = "laundry_pro_currency_v1";
+
+    const SERVICES = [
+      { name: "غسيل وكي", price: 15, label: "غسيل وكي (15)" },
+      { name: "كوي فقط", price: 8, label: "كوي فقط (8)" },
+      { name: "تنظيف جاف / بطانيات", price: 35, label: "بطانيات (35)" }
+    ];
+
+    const appWrap = document.getElementById("app-wrap");
+    const adminHeader = document.getElementById("admin-header");
+    const adminStats = document.getElementById("admin-stats");
+    const mainGrid = document.getElementById("main-grid");
+    const adminFormCard = document.getElementById("admin-form-card");
+    const adminOrdersCard = document.getElementById("admin-orders-card");
+    const customerCard = document.getElementById("customer-card");
+    const backToAdminBtn = document.getElementById("back-to-admin-btn");
+
+    const nameI = document.getElementById("name");
+    const codeI = document.getElementById("code");
+    const serviceI = document.getElementById("service");
+    const qtyI = document.getElementById("qty");
+    const priceI = document.getElementById("price");
+    const discI = document.getElementById("disc");
+    const paidI = document.getElementById("paid");
+    const statusI = document.getElementById("status");
+    const noteI = document.getElementById("note");
+    const msgEl = document.getElementById("msg");
+    const listEl = document.getElementById("list");
+    const searchI = document.getElementById("search");
+    const currencySel = document.getElementById("currency-sel");
+    const saveIndicator = document.getElementById("save-indicator");
+
+    const cNameI = document.getElementById("c-name");
+    const cPhoneI = document.getElementById("c-phone");
+    const cServiceI = document.getElementById("c-service");
+    const cQtyI = document.getElementById("c-qty");
+    const cNoteI = document.getElementById("c-note");
+    const custMsgEl = document.getElementById("cust-msg");
+    const transferBox = document.getElementById("transfer-box");
+
+    let currency = localStorage.getItem(CURRENCY_KEY) || "ل.س";
+    let orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    let filter = "all";
+    let adminPayMethod = "نقداً (كاش)";
+    let custPayMethod = "دفع عند الاستلام";
+
+    function isCustomerView() {
+      return new URLSearchParams(window.location.search).get("view") === "customer";
+    }
+
+    function applyViewMode() {
+      const customerOnly = isCustomerView();
+      appWrap.classList.toggle("customer-only-wrap", customerOnly);
+      adminHeader.classList.toggle("hidden-section", customerOnly);
+      adminStats.classList.toggle("hidden-section", customerOnly);
+      adminFormCard.classList.toggle("hidden-section", customerOnly);
+      adminOrdersCard.classList.toggle("hidden-section", customerOnly);
+      mainGrid.classList.toggle("customer-mode", customerOnly);
+      backToAdminBtn.classList.toggle("hidden-section", !customerOnly);
+      customerCard.style.gridColumn = customerOnly ? "1" : "1 / -1";
+    }
+
+    function initServicesUI() {
+      serviceI.innerHTML = SERVICES.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      cServiceI.innerHTML = SERVICES.map(s => `<option value="${s.name}" data-p="${s.price}">${s.name}</option>`).join("");
+
+      const chipsWrap = document.getElementById("admin-service-chips");
+      chipsWrap.innerHTML = SERVICES.map(s =>
+        `<button type="button" class="chip" data-s="${s.name}" data-p="${s.price}">${s.label}</button>`
+      ).join("");
+
+      chipsWrap.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          serviceI.value = btn.dataset.s;
+          priceI.value = btn.dataset.p;
+          chipsWrap.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          updateCalc();
+        });
+      });
+
+      if (!priceI.value) priceI.value = SERVICES[0].price;
+    }
+
+    function formatMoney(val) {
+      return `${Number(val || 0).toFixed(2)} ${currency}`;
+    }
+
+    function saveAllData() {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      if (saveIndicator) saveIndicator.textContent = "تم الحفظ تلقائياً ✓";
+    }
+
+    function calc(q, p, d, pa) {
+      const qty = Math.max(1, Number(q) || 1);
+      const price = Math.max(0, Number(p) || 0);
+      const sub = qty * price;
+      const disc = Math.min(sub, Math.max(0, Number(d) || 0));
+      const tot = Math.max(0, sub - disc);
+      const paid = Math.max(0, Number(pa) || 0);
+      const due = Math.max(0, tot - paid);
+      return { qty, price, sub, disc, tot, paid, due };
+    }
+
+    function updateCalc() {
+      const c = calc(qtyI.value, priceI.value, discI.value, paidI.value);
+      const dueEl = document.getElementById("c-due");
+      document.getElementById("c-sub").textContent = formatMoney(c.sub);
+      document.getElementById("c-disc").textContent = formatMoney(c.disc);
+      document.getElementById("c-tot").textContent = formatMoney(c.tot);
+      dueEl.textContent = formatMoney(c.due);
+      dueEl.className = c.due === 0 && c.tot > 0 ? "due-ok" : "due-warn";
+    }
+
+    function updateCustomerCalc() {
+      const selectedOpt = cServiceI.options[cServiceI.selectedIndex];
+      const unitPrice = Number(selectedOpt?.dataset?.p || 0);
+      const qty = Math.max(1, Number(cQtyI.value) || 1);
+      document.getElementById("cust-unit").textContent = formatMoney(unitPrice);
+      document.getElementById("cust-pay-label").textContent = custPayMethod;
+      document.getElementById("cust-total").textContent = formatMoney(unitPrice * qty);
+      transferBox.classList.toggle("hidden-section", custPayMethod !== "محفظة إلكترونية / تحويل");
+    }
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = "msg " + type;
+    }
+
+    function resetForm() {
+      nameI.value = "";
+      codeI.value = "";
+      serviceI.value = SERVICES[0].name;
+      qtyI.value = "1";
+      priceI.value = SERVICES[0].price;
+      discI.value = "0";
+      paidI.value = "0";
+      statusI.value = "pending";
+      noteI.value = "";
+      adminPayMethod = "نقداً (كاش)";
+      document.querySelectorAll("#admin-pay-methods .pay-opt").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#admin-service-chips .chip").forEach(c => c.classList.remove("active"));
+      msgEl.className = "msg";
+      updateCalc();
+    }
+
+    function addOrder() {
+      const name = nameI.value.trim();
+      const c = calc(qtyI.value, priceI.value, discI.value, paidI.value);
+      if (!name) return showMsg(msgEl, "اكتب اسم العميل أولاً.", "err");
+      if (c.tot <= 0) return showMsg(msgEl, "أدخل سعر القطعة أكبر من 0.", "err");
+
+      let chosenStatus = statusI.value;
+      if (chosenStatus === "ready" && c.due === 0) chosenStatus = "closed";
+
+      orders.unshift({
+        id: Date.now().toString(),
+        name,
+        code: codeI.value.trim() || "#" + (orders.length + 101),
+        service: serviceI.value,
+        qty: c.qty,
+        price: c.price,
+        disc: c.disc,
+        paid: c.paid,
+        paymentMethod: adminPayMethod,
+        status: chosenStatus,
+        note: noteI.value.trim(),
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      saveAllData();
+      render();
+      resetForm();
+      showMsg(msgEl, "تم حفظ الطلب بنجاح!", "ok");
+    }
+
+    function submitCustomerOrder() {
+      const cName = cNameI.value.trim();
+      const cPhone = cPhoneI.value.trim();
+      if (!cName || !cPhone) return showMsg(custMsgEl, "يرجى إدخال اسمك ورقم الجوال.", "err");
+
+      const selectedOpt = cServiceI.options[cServiceI.selectedIndex];
+      const unitPrice = Number(selectedOpt?.dataset?.p || 0);
+      const qty = Math.max(1, Number(cQtyI.value) || 1);
+
+      orders.unshift({
+        id: Date.now().toString(),
+        name: cName,
+        code: cPhone,
+        service: cServiceI.value,
+        qty,
+        price: unitPrice,
+        disc: 0,
+        paid: 0,
+        paymentMethod: custPayMethod,
+        status: "pending",
+        note: cNoteI.value.trim() ? `طلب زبون — ${cNoteI.value.trim()}` : "طلب مرسل من نموذج الزبون",
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      saveAllData();
+      render();
+      cNameI.value = "";
+      cPhoneI.value = "";
+      cQtyI.value = "1";
+      cNoteI.value = "";
+      updateCustomerCalc();
+      showMsg(custMsgEl, "تم إرسال طلبك بنجاح إلى المغسلة!", "ok");
+    }
+
+    window.payAndCloseOrder = function(id) {
+      orders = orders.map(o => {
+        if (o.id !== id) return o;
+        const c = calc(o.qty, o.price, o.disc, o.paid);
+        if (c.due > 0 && !confirm(`المتبقي: ${formatMoney(c.due)}. تأكيد التحصيل وإغلاق الطلب؟`)) return o;
+        return { ...o, paid: c.tot, status: "closed" };
+      });
+      saveAllData();
+      render();
+    };
+
+    window.markReady = function(id) {
+      orders = orders.map(o => o.id === id ? { ...o, status: "ready" } : o);
+      saveAllData();
+      render();
+    };
+
+    window.printOrderReceipt = function(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const c = calc(o.qty, o.price, o.disc, o.paid);
+      const w = window.open("", "_blank", "width=380,height=560");
+      if (!w) return alert("يرجى السماح للنوافذ المنبثقة للطباعة.");
+      w.document.write(`
+        <html lang="ar" dir="rtl">
+        <head><meta charset="UTF-8" /><title>إيصال - Laundry Pro</title>
+        <style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#0f172a}.row{display:flex;justify-content:space-between;margin:6px 0;font-size:13px}hr{border:none;border-top:1px dashed #94a3b8;margin:10px 0}.tot{font-weight:bold;font-size:15px}</style></head>
+        <body>
+          <h3 style="text-align:center;">🧺 Laundry Pro</h3><hr />
+          <div class="row"><span>العميل:</span><strong>${o.name}</strong></div>
+          <div class="row"><span>الخدمة:</span><span>${o.service} (${o.qty})</span></div>
+          <div class="row"><span>طريقة الدفع:</span><span>${o.paymentMethod || "نقداً (كاش)"}</span></div><hr />
+          <div class="row tot"><span>الإجمالي:</span><span>${formatMoney(c.tot)}</span></div>
+          <div class="row"><span>المدفوع:</span><span>${formatMoney(c.paid)}</span></div>
+          <div class="row"><span>المتبقي:</span><strong>${formatMoney(c.due)}</strong></div>
+          <script>window.onload=()=>window.print();<\/script>
+        </body></html>
+      `);
+      w.document.close();
+    };
+
+    function getStatusBadge(status) {
+      if (status === "ready") return `<span class="tag ready">جاهز للتسليم</span>`;
+      if (status === "closed") return `<span class="tag closed">مغلق / مدفوع</span>`;
+      return `<span class="tag pending">قيد التنفيذ</span>`;
+    }
+
+    function render() {
+      let totalRev = 0, totalDue = 0, readyCount = 0;
+      orders.forEach(o => {
+        const c = calc(o.qty, o.price, o.disc, o.paid);
+        totalRev += c.tot;
+        totalDue += c.due;
+        if (o.status === "ready") readyCount++;
+      });
+
+      document.getElementById("s-total").textContent = orders.length;
+      document.getElementById("s-ready").textContent = readyCount;
+      document.getElementById("s-rev").textContent = formatMoney(totalRev);
+      document.getElementById("s-due").textContent = formatMoney(totalDue);
+
+      const q = searchI.value.trim().toLowerCase();
+      const filtered = orders.filter(o => {
+        const matchFilter = filter === "all" || o.status === filter;
+        const matchQuery = !q || [o.name, o.code, o.service, o.paymentMethod].some(v => (v || "").toLowerCase().includes(q));
+        return matchFilter && matchQuery;
+      });
+
+      listEl.innerHTML = filtered.length ? filtered.map(o => {
+        const c = calc(o.qty, o.price, o.disc, o.paid);
+        return `
+          <li class="item">
+            <div class="item-top">
+              <div><strong>${o.name}</strong> <span style="color:#64748b;font-size:0.82rem;">(${o.code})</span></div>
+              ${getStatusBadge(o.status)}
+            </div>
+            <div class="meta">
+              <span>🧺 ${o.service} (${o.qty})</span>
+              <span>💰 ${formatMoney(c.tot)}</span>
+              <span>💳 ${o.paymentMethod || "نقداً (كاش)"}</span>
+              <span class="${c.due > 0 ? "due-warn" : "due-ok"}">المتبقي: ${formatMoney(c.due)}</span>
+            </div>
+            ${o.note ? `<div class="note-box">${o.note}</div>` : ""}
+            <div class="acts">
+              ${o.status === "pending" ? `<button type="button" onclick="markReady('${o.id}')">✅ جاهز</button>` : ""}
+              ${o.status !== "closed" ? `<button type="button" class="close-btn" onclick="payAndCloseOrder('${o.id}')">💵 تحصيل وإغلاق</button>` : ""}
+              <button type="button" onclick="printOrderReceipt('${o.id}')">🖨️ طباعة إيصال</button>
+            </div>
+          </li>
+        `;
+      }).join("") : `<li class="item" style="text-align:center;color:#64748b;">لا توجد طلبات مطابقة.</li>`;
+    }
+
+    currencySel.value = currency;
+    currencySel.addEventListener("change", () => {
+      currency = currencySel.value;
+      localStorage.setItem(CURRENCY_KEY, currency);
+      updateCalc();
+      updateCustomerCalc();
+      render();
+    });
+
+    [qtyI, priceI, discI, paidI].forEach(el => el.addEventListener("input", updateCalc));
+    [cServiceI, cQtyI].forEach(el => { el.addEventListener("change", updateCustomerCalc); el.addEventListener("input", updateCustomerCalc); });
+    document.getElementById("q-plus").addEventListener("click", () => { qtyI.value = Math.max(1, (Number(qtyI.value) || 1) + 1); updateCalc(); });
+    document.getElementById("q-minus").addEventListener("click", () => { qtyI.value = Math.max(1, (Number(qtyI.value) || 1) - 1); updateCalc(); });
+    document.getElementById("p-full").addEventListener("click", () => { paidI.value = calc(qtyI.value, priceI.value, discI.value, 0).tot; updateCalc(); });
+    document.getElementById("p-zero").addEventListener("click", () => { paidI.value = 0; updateCalc(); });
+
+    document.querySelectorAll("#admin-pay-methods .pay-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        adminPayMethod = btn.dataset.pay;
+        document.querySelectorAll("#admin-pay-methods .pay-opt").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#cust-pay-methods .pay-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        custPayMethod = btn.dataset.cpay;
+        document.querySelectorAll("#cust-pay-methods .pay-opt").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateCustomerCalc();
+      });
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", resetForm);
+    document.getElementById("save-btn").addEventListener("click", addOrder);
+    document.getElementById("cust-submit-btn").addEventListener("click", submitCustomerOrder);
+    searchI.addEventListener("input", render);
+
+    document.querySelectorAll(".fbtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        filter = btn.dataset.f;
+        document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    document.getElementById("open-customer-view").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", "customer");
+      window.location.href = url.toString();
+    });
+
+    backToAdminBtn.addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("view");
+      window.location.href = url.toString();
+    });
+
+    document.getElementById("copy-customer-link").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", "customer");
+      navigator.clipboard?.writeText(url.toString()).catch(() => {});
+      alert("رابط الزبون:\n" + url.toString());
+    });
+
+    initServicesUI();
+    applyViewMode();
+    updateCalc();
+    updateCustomerCalc();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Pro — طلب خدمة (صفحة الزبون)</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #15803d;
+      --err-bg: #fee2e2;
+      --err-fg: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .wrap { max-width: 620px; margin: auto; }
+    .card {
+      background: var(--card);
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+    .head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .head h1 { font-size: 1.35rem; color: var(--primary-dark); }
+    .head p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 0.94rem; background: #fff;
+    }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pay-btn {
+      padding: 10px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-weight: bold; font-size: 0.85rem; cursor: pointer;
+    }
+    .pay-btn.active {
+      background: #ccfbf1; border-color: var(--primary); color: var(--primary-dark);
+    }
+    .sham-box {
+      background: #f0fdfa; border: 1.5px dashed var(--primary);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none;
+    }
+    .sham-box.show { display: block; }
+    .sham-box p { font-size: 0.84rem; color: #0f172a; margin-bottom: 8px; line-height: 1.5; }
+    .sum {
+      background: #f8fafc; border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 14px; margin: 14px 0;
+    }
+    .sum div { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
+    .sum .big {
+      font-size: 1.08rem; font-weight: bold; color: var(--primary-dark);
+      border-top: 1px dashed #cbd5e1; padding-top: 8px;
+    }
+    .btn-main {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; font-size: 1rem; font-weight: bold; cursor: pointer;
+    }
+    .msg {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-weight: bold; font-size: 0.88rem; display: none;
+    }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-fg); }
+    .msg.err { display: block; background: var(--err-bg); color: var(--err-fg); }
+    @media (max-width: 520px) { .row2, .pay-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" aria-label="نموذج طلب الزبون">
+      <div class="head">
+        <h1>🧺 Laundry Pro — إرسال طلب خدمة</h1>
+        <p>أدخل بياناتك واختر الخدمة وطريقة الدفع لإرسال طلبك مباشرة إلى المغسلة</p>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="c-name">اسم الزبون *</label>
+          <input type="text" id="c-name" placeholder="اكتب اسمك هنا" />
+        </div>
+        <div>
+          <label for="c-phone">رقم الجوال *</label>
+          <input type="text" id="c-phone" placeholder="مثال: 0991234567" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="c-service">اختر الخدمة</label>
+          <select id="c-service">
+            <option value="غسيل وكي" data-p="15">غسيل وكي (15)</option>
+            <option value="كوي فقط" data-p="8">كوي فقط (8)</option>
+            <option value="تنظيف جاف / بطانيات" data-p="35">تنظيف جاف / بطانيات (35)</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-qty">عدد القطع</label>
+          <input type="number" id="c-qty" min="1" value="1" />
+        </div>
+      </div>
+
+      <label>طريقة الدفع</label>
+      <div class="pay-grid" id="pay-grid">
+        <button type="button" class="pay-btn active" data-method="دفع عند الاستلام">🕒 دفع عند الاستلام</button>
+        <button type="button" class="pay-btn" data-method="شام كاش (ShamCash)">📲 شام كاش (ShamCash)</button>
+        <button type="button" class="pay-btn" data-method="نقداً (كاش)">💵 نقداً (كاش)</button>
+        <button type="button" class="pay-btn" data-method="تحويل / محفظة أخرى">🏦 تحويل / محفظة أخرى</button>
+      </div>
+
+      <div class="sham-box" id="sham-box">
+        <p>
+          <strong>الدفع عبر شام كاش (ShamCash):</strong><br />
+          حوّل المبلغ التقديري إلى حساب المغسلة على شام كاش، ثم أدخل رقم عملية التحويل لتسهيل مطابقتها.
+        </p>
+        <label for="c-sham-ref">رقم عملية شام كاش (اختياري)</label>
+        <input type="text" id="c-sham-ref" placeholder="مثال: SC-984512" />
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="c-note">ملاحظات أو موعد الاستلام</label>
+        <input type="text" id="c-note" placeholder="مثال: استلام من المنزل أو بدون عصر" />
+      </div>
+
+      <div class="sum">
+        <div><span>سعر القطعة التقديري:</span><strong id="u-price">15.00</strong></div>
+        <div><span>طريقة الدفع:</span><strong id="u-pay">دفع عند الاستلام</strong></div>
+        <div class="big"><span>الإجمالي التقديري:</span><strong id="u-total">15.00</strong></div>
+      </div>
+
+      <button type="button" class="btn-main" id="send-btn">📨 إرسال الطلب</button>
+      <div id="msg" class="msg"></div>
+    </section>
+  </div>
+
+  <script>
+    const ORDERS_KEY = "laundry_pro_orders_saved";
+    const CURRENCY_KEY = "laundry_pro_currency_v1";
+
+    const cName = document.getElementById("c-name");
+    const cPhone = document.getElementById("c-phone");
+    const cService = document.getElementById("c-service");
+    const cQty = document.getElementById("c-qty");
+    const cNote = document.getElementById("c-note");
+    const cShamRef = document.getElementById("c-sham-ref");
+    const shamBox = document.getElementById("sham-box");
+    const msgEl = document.getElementById("msg");
+
+    let selectedMethod = "دفع عند الاستلام";
+
+    function getCurrency() {
+      return localStorage.getItem(CURRENCY_KEY) || "ل.س";
+    }
+
+    function fmt(v) {
+      return `${Number(v || 0).toFixed(2)} ${getCurrency()}`;
+    }
+
+    function updateSummary() {
+      const unit = Number(cService.options[cService.selectedIndex]?.dataset?.p || 0);
+      const qty = Math.max(1, Number(cQty.value) || 1);
+      document.getElementById("u-price").textContent = fmt(unit);
+      document.getElementById("u-pay").textContent = selectedMethod;
+      document.getElementById("u-total").textContent = fmt(unit * qty);
+      shamBox.classList.toggle("show", selectedMethod === "شام كاش (ShamCash)");
+    }
+
+    document.querySelectorAll(".pay-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedMethod = btn.dataset.method;
+        document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateSummary();
+      });
+    });
+
+    [cService, cQty].forEach(el => {
+      el.addEventListener("change", updateSummary);
+      el.addEventListener("input", updateSummary);
+    });
+
+    document.getElementById("send-btn").addEventListener("click", () => {
+      const name = cName.value.trim();
+      const phone = cPhone.value.trim();
+      if (!name || !phone) {
+        msgEl.textContent = "يرجى إدخال الاسم ورقم الجوال.";
+        msgEl.className = "msg err";
+        return;
+      }
+
+      const unit = Number(cService.options[cService.selectedIndex]?.dataset?.p || 0);
+      const qty = Math.max(1, Number(cQty.value) || 1);
+      const shamRef = cShamRef.value.trim();
+      const isSham = selectedMethod === "شام كاش (ShamCash)";
+
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      orders.unshift({
+        id: Date.now().toString(),
+        name,
+        code: phone,
+        service: cService.value,
+        qty,
+        price: unit,
+        disc: 0,
+        paid: 0,
+        paymentMethod: selectedMethod,
+        paymentRef: isSham ? shamRef : "",
+        paymentVerified: false,
+        status: "pending",
+        note: [
+          "طلب زبون",
+          isSham && shamRef ? `إشعار شام كاش: ${shamRef}` : "",
+          cNote.value.trim()
+        ].filter(Boolean).join(" — "),
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      cName.value = "";
+      cPhone.value = "";
+      cQty.value = "1";
+      cShamRef.value = "";
+      cNote.value = "";
+      updateSummary();
+      msgEl.textContent = "تم إرسال طلبك بنجاح إلى المغسلة!";
+      msgEl.className = "msg ok";
+    });
+
+    updateSummary();
+  </script>
+</body>
+</html>
