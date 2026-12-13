@@ -54,7 +54,7 @@
     }
 
     .page-shell {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 22px 16px 68px;
     }
@@ -704,15 +704,15 @@
     .btn {
       border: none;
       border-radius: var(--radius-md);
-      padding: 11px 18px;
+      padding: 10px 16px;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       text-decoration: none;
       transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease;
     }
@@ -862,9 +862,16 @@
       border-color: var(--navy);
     }
 
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 100%;
+    }
+
     .search-box {
       min-width: 240px;
-      flex: 1 1 240px;
+      flex: 1 1 280px;
       padding: 9px 14px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -883,7 +890,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 960px;
+      min-width: 1020px;
       background: #ffffff;
     }
 
@@ -910,6 +917,14 @@
       color: var(--muted);
     }
 
+    .phone-highlight {
+      display: inline-block;
+      margin-top: 3px;
+      font-weight: 800;
+      color: var(--navy);
+      direction: ltr;
+    }
+
     .status-badge {
       display: inline-block;
       padding: 4px 11px;
@@ -924,18 +939,35 @@
     .st-ready { background: var(--ready-bg); color: var(--ready); border: 1px solid #a6e6d7; }
     .st-delivered { background: var(--delivered-bg); color: var(--delivered); border: 1px solid #a6f4c5; }
 
-    .status-select {
-      padding: 6px 10px;
-      border-radius: 9px;
+    .quick-status-btns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .quick-st-btn {
       border: 1px solid var(--border);
       background: var(--ivory);
       color: var(--navy);
       font-family: inherit;
-      font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 7px;
       cursor: pointer;
-      display: block;
-      width: 100%;
+      transition: all 0.15s ease;
+    }
+
+    .quick-st-btn:hover {
+      background: var(--gold-tint);
+      border-color: var(--gold);
+    }
+
+    .quick-st-btn.active-st {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
     }
 
     .pay-tag {
@@ -1016,7 +1048,7 @@
         </div>
         <div>
           <h1 class="brand-title">White Laundry — وايت لاندري</h1>
-          <p class="brand-tagline">لوحة الإدارة وإدارة طلبات المغسلة والتحصيل</p>
+          <p class="brand-tagline">لوحة الإدارة وإدارة طلبات المغسلة والستائر والتحصيل</p>
         </div>
       </div>
 
@@ -1064,7 +1096,7 @@
       <div class="hero-photo" id="adminHeroPhoto">
         <img
           src="https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=460&q=80"
-          alt="عناية فندقية بالملابس في وايت لاندري"
+          alt="عناية فندقية بالملابس والستائر في وايت لاندري"
           loading="lazy"
           onerror="onImageError(this, 'adminHeroPhoto')"
         />
@@ -1074,8 +1106,8 @@
         <span class="gold-pill">White Laundry — وايت لاندري</span>
         <h2>إدارة الطلبات وحالات التنفيذ وتأكيد التحصيل النقدي</h2>
         <p>
-          تابع جميع الطلبات الواردة، وحدّث حالتها لتظهر فوراً في صفحة الزبون، وأكّد تحصيل طلبات
-          <strong>الدفع عند التسليم كاش</strong> أو راجع مراجع تحويل <strong>شام كاش</strong>.
+          تابع جميع الطلبات بما فيها خدمة <strong>الستائر</strong>، وحدّث حالتها لتنعكس فوراً في صفحة الزبون،
+          وأكّد تحصيل طلبات <strong>الدفع عند التسليم كاش</strong> أو راجع تحويلات <strong>شام كاش</strong>.
         </p>
       </div>
     </section>
@@ -1197,7 +1229,7 @@
 
         <div class="field">
           <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
-          <textarea id="orderNotes" rows="2" placeholder="أي ملاحظات خاصة بالطلب..."></textarea>
+          <textarea id="orderNotes" rows="2" placeholder="أي ملاحظات خاصة بالستائر أو الأقمشة أو الطلب..."></textarea>
         </div>
 
         <div class="checkout-bar">
@@ -1246,13 +1278,16 @@
           </div>
         </div>
 
-        <div class="filter-row">
+        <div class="search-group">
           <input
             type="search"
             id="searchOrdersInput"
             class="search-box"
-            placeholder="بحث برقم الطلب، اسم الزبون، رقم الجوال، أو مرجع التحويل..."
+            placeholder="بحث سريع برقم الهاتف أو اسم الزبون أو رقم الطلب أو مرجع التحويل..."
+            aria-label="بحث سريع برقم الهاتف أو اسم الزبون"
           />
+          <button type="button" class="btn btn-gold btn-sm" id="btnSearchOrders">بحث</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearSearchOrders">مسح البحث</button>
         </div>
       </div>
 
@@ -1261,12 +1296,12 @@
           <thead>
             <tr>
               <th>رقم الطلب</th>
-              <th>الزبون والجوال</th>
+              <th>الزبون ورقم الهاتف</th>
               <th>الخدمة والتوصيل</th>
               <th>القطع والملاحظات</th>
               <th>طريقة الدفع والتحصيل</th>
               <th>المبلغ</th>
-              <th>حالة الطلب</th>
+              <th>حالة الطلب والمزامنة</th>
               <th>الإجراءات</th>
             </tr>
           </thead>
@@ -1284,13 +1319,14 @@
     const ORDERS_DB_URL = "https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders.json";
     const CURRENCY_STORAGE_KEY = "wl_admin_currency";
 
+    // قائمة الخدمات والقطع (مع خدمة "الستائر" بدلاً من "ثوب")
     const PIECES = [
       {
-        id: "thobe",
-        name: "ثوب",
-        priceUSD: 2.5,
-        fallbackLabel: "ثوب",
-        img: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=220&q=75"
+        id: "curtains",
+        name: "الستائر",
+        priceUSD: 7.5,
+        fallbackLabel: "الستائر",
+        img: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=220&q=75"
       },
       {
         id: "shirt",
@@ -1382,6 +1418,7 @@
     const shareBar = document.getElementById("shareBar");
     const customerDirectLinkInput = document.getElementById("customerDirectLink");
     const customerLinkAnchor = document.getElementById("customerLinkAnchor");
+    const searchOrdersInput = document.getElementById("searchOrdersInput");
 
     function onImageError(imgEl, boxId) {
       const box = document.getElementById(boxId);
@@ -1417,6 +1454,12 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function normalizeDigits(val) {
+      return String(val || "")
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+        .replace(/[^\d]/g, "");
     }
 
     function buildCustomerShareUrl() {
@@ -1609,13 +1652,19 @@
 
     function normalizePaymentMethod(rawPayment) {
       const val = String(rawPayment || "").trim();
-      if (val === "الدفع عند التسليم كاش" || val.includes("كاش") && val.includes("تسليم")) {
+      if (val === "الدفع عند التسليم كاش" || (val.includes("كاش") && val.includes("تسليم"))) {
         return "الدفع عند التسليم كاش";
       }
       if (val === "شام كاش" || val.includes("شام")) {
         return "شام كاش";
       }
       return "شام كاش";
+    }
+
+    function formatItemNameForDisplay(item) {
+      const rawName = String((item && item.name) || "").trim();
+      if (!rawName || rawName === "ثوب") return "الستائر";
+      return rawName;
     }
 
     async function fetchAllOrders() {
@@ -1667,6 +1716,7 @@
 
     function renderOrdersTable() {
       const q = searchTerm.trim().toLowerCase();
+      const qDigits = normalizeDigits(searchTerm);
 
       const filtered = ordersList.filter((order) => {
         const stValue = normalizeOrderStatus(order.status).value;
@@ -1674,15 +1724,25 @@
 
         const matchesStatus = statusFilter === "ALL" || stValue === statusFilter;
         const matchesPayment = paymentFilter === "ALL" || payValue === paymentFilter;
-        const matchesSearch =
+
+        const orderPhoneDigits = normalizeDigits(order.customerPhone);
+        const matchesPhoneDigits = Boolean(qDigits) && orderPhoneDigits.includes(qDigits);
+
+        const itemsCombined = Array.isArray(order.items)
+          ? order.items.map((i) => `${formatItemNameForDisplay(i)} ${i.qty}`).join(" ")
+          : "";
+
+        const matchesText =
           !q ||
+          matchesPhoneDigits ||
           String(order.orderNumber || "").toLowerCase().includes(q) ||
           String(order.customerName || "").toLowerCase().includes(q) ||
           String(order.customerPhone || "").toLowerCase().includes(q) ||
           String(order.paymentReference || "").toLowerCase().includes(q) ||
-          payValue.toLowerCase().includes(q);
+          payValue.toLowerCase().includes(q) ||
+          itemsCombined.toLowerCase().includes(q);
 
-        return matchesStatus && matchesPayment && matchesSearch;
+        return matchesStatus && matchesPayment && matchesText;
       });
 
       if (filtered.length === 0) {
@@ -1701,7 +1761,7 @@
         const isCollected = Boolean(order.cashCollected || order.paymentCollected);
 
         const itemsText = Array.isArray(order.items) && order.items.length
-          ? order.items.map((i) => `${escapeHtml(i.name)} (${i.qty})`).join("، ")
+          ? order.items.map((i) => `${escapeHtml(formatItemNameForDisplay(i))} (${i.qty})`).join("، ")
           : "خدمة عامة";
 
         const refLine = payMethod === "شام كاش" && order.paymentReference
@@ -1723,19 +1783,29 @@
               </button>
             `;
         } else {
-          collectionHtml = `<div class="sub-muted" style="margin-top: 4px;">عبر تطبيق شام كاش</div>`;
+          collectionHtml = `<div class="sub-muted" style="margin-top: 4px;">تحويل عبر شام كاش</div>`;
         }
 
-        const optionsHtml = ORDER_STATUSES.map(
-          (st) => `<option value="${st.value}" ${stObj.value === st.value ? "selected" : ""}>${st.value}</option>`
-        ).join("");
+        const quickStatusButtonsHtml = ORDER_STATUSES.map((st) => {
+          const isCurrent = stObj.value === st.value;
+          return `
+            <button
+              type="button"
+              class="quick-st-btn ${isCurrent ? "active-st" : ""}"
+              data-key="${escapeHtml(order.firebaseKey)}"
+              data-status="${escapeHtml(st.value)}"
+            >
+              ${escapeHtml(st.value)}
+            </button>
+          `;
+        }).join("");
 
         return `
           <tr data-key="${escapeHtml(order.firebaseKey)}">
             <td><strong>#${escapeHtml(order.orderNumber || order.firebaseKey.slice(-6))}</strong></td>
             <td>
               <div><strong>${escapeHtml(order.customerName)}</strong></div>
-              <div class="sub-muted">${escapeHtml(order.customerPhone)}</div>
+              <div class="phone-highlight">${escapeHtml(order.customerPhone)}</div>
             </td>
             <td>
               <div>${escapeHtml(order.serviceType)}</div>
@@ -1753,13 +1823,9 @@
             <td><strong>${formatPrice(order.totalUSD || 0)}</strong></td>
             <td>
               <span class="status-badge ${stObj.badgeClass}">${escapeHtml(stObj.value)}</span>
-              <select
-                class="status-select"
-                data-key="${escapeHtml(order.firebaseKey)}"
-                aria-label="تغيير حالة الطلب"
-              >
-                ${optionsHtml}
-              </select>
+              <div class="quick-status-btns">
+                ${quickStatusButtonsHtml}
+              </div>
             </td>
             <td>
               <button
@@ -1774,17 +1840,21 @@
         `;
       }).join("");
 
-      ordersTableBody.querySelectorAll(".status-select").forEach((sel) => {
-        sel.addEventListener("change", async (e) => {
-          const key = e.target.dataset.key;
-          const nextStatus = e.target.value;
-          await patchOrder(key, { status: nextStatus, updatedAt: Date.now() }, `تم تحديث حالة الطلب إلى "${nextStatus}".`);
+      ordersTableBody.querySelectorAll(".quick-st-btn").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const key = e.currentTarget.dataset.key;
+          const nextStatus = e.currentTarget.dataset.status;
+          await patchOrder(
+            key,
+            { status: nextStatus, updatedAt: Date.now() },
+            `تم تحديث حالة الطلب إلى "${nextStatus}" ومزامنتها مع صفحة الزبون.`
+          );
         });
       });
 
       ordersTableBody.querySelectorAll(".btn-confirm-cod").forEach((btn) => {
         btn.addEventListener("click", async (e) => {
-          const key = e.target.dataset.key;
+          const key = e.currentTarget.dataset.key;
           await patchOrder(
             key,
             {
@@ -1793,14 +1863,14 @@
               paymentCollected: true,
               collectedAt: Date.now()
             },
-            "تم تأكيد تحصيل الدفع عند التسليم كاش وتحديث الطلب."
+            "تم تأكيد تحصيل الدفع عند التسليم كاش وتحديث الطلب في Firebase."
           );
         });
       });
 
       ordersTableBody.querySelectorAll(".btn-delete-order").forEach((btn) => {
         btn.addEventListener("click", async (e) => {
-          const key = e.target.dataset.key;
+          const key = e.currentTarget.dataset.key;
           if (confirm("هل أنت متأكد من حذف هذا الطلب نهائياً؟")) {
             await deleteOrderByKey(key);
           }
@@ -1946,8 +2016,20 @@
       renderOrdersTable();
     });
 
-    document.getElementById("searchOrdersInput").addEventListener("input", (e) => {
+    searchOrdersInput.addEventListener("input", (e) => {
       searchTerm = e.target.value;
+      renderOrdersTable();
+    });
+
+    document.getElementById("btnSearchOrders").addEventListener("click", async () => {
+      searchTerm = searchOrdersInput.value;
+      renderOrdersTable();
+      await fetchAllOrders();
+    });
+
+    document.getElementById("btnClearSearchOrders").addEventListener("click", () => {
+      searchTerm = "";
+      searchOrdersInput.value = "";
       renderOrdersTable();
     });
 
