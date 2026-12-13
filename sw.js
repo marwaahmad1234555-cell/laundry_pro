@@ -1,9 +1,9 @@
-const CACHE_NAME = "white-laundry-admin-v1";
+const CACHE_NAME = "white-laundry-admin-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest-admin.json",
-  "./logo"
+  "./logo.png"
 ];
 
 self.addEventListener("install", (event) => {
