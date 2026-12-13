@@ -82,8 +82,8 @@
     }
 
     .brand-frame {
-      width: 62px;
-      height: 62px;
+      width: 64px;
+      height: 64px;
       border-radius: 16px;
       overflow: hidden;
       border: 1.5px solid var(--gold-light);
@@ -91,16 +91,22 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      padding: 3px;
     }
 
-    .brand-frame img {
+    /* تنسيق شعار White Laundry في الهيدر */
+    .brand-frame img.logo,
+    img.logo {
       width: 100%;
       height: 100%;
+      max-width: 58px;
+      max-height: 58px;
       object-fit: cover;
+      border-radius: 12px;
       display: block;
     }
 
-    .brand-frame.img-failed img {
+    .brand-frame.img-failed img.logo {
       display: none;
     }
 
@@ -1038,12 +1044,8 @@
     <header class="hotel-header">
       <div class="brand-group">
         <div class="brand-frame" id="adminBrandFrame">
-          <img
-            src="https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=240&q=80"
-            alt="شعار White Laundry — وايت لاندري"
-            loading="lazy"
-            onerror="onImageError(this, 'adminBrandFrame')"
-          />
+          <!-- استبدل قيمة src أدناه بالرابط المباشر (Raw URL) لملف الشعار من مستودع laundry_pro على GitHub، مثال: https://raw.githubusercontent.com/<اسم-المستخدم>/laundry_pro/<الفرع>/WhatsApp%20Image%202026-12-13%20at%204.09.09%20PM.jpeg -->
+          <img src="WhatsApp Image 2026-12-13 at 4.09.09 PM.jpeg" alt="White Laundry Logo" class="logo" loading="lazy" onerror="onImageError(this, 'adminBrandFrame')" />
           <div class="brand-fallback">WL</div>
         </div>
         <div>
@@ -1319,7 +1321,7 @@
     const ORDERS_DB_URL = "https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders.json";
     const CURRENCY_STORAGE_KEY = "wl_admin_currency";
 
-    // قائمة الخدمات والقطع (مع خدمة "الستائر" بدلاً من "ثوب")
+    // قائمة الخدمات والقطع (مع خدمة "الستائر")
     const PIECES = [
       {
         id: "curtains",
