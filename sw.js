@@ -1,9 +1,8 @@
-const CACHE_NAME = "white-laundry-customer-v1";
+const CACHE_NAME = "white-laundry-admin-v1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./customer.html",
-  "./manifest-customer.json",
+  "./manifest-admin.json",
   "./logo"
 ];
 
@@ -69,7 +68,7 @@ self.addEventListener("fetch", (event) => {
           const cached = await caches.match(request);
           if (cached) return cached;
           if (request.mode === "navigate") {
-            return (await caches.match("./index.html")) || (await caches.match("./customer.html"));
+            return caches.match("./index.html");
           }
           return new Response("", { status: 503, statusText: "Service Unavailable" });
         })
