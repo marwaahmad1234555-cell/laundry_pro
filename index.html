@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Pro — نظام إدارة المغاسل والطلبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef4fa;
+      --text: #132238;
+      --muted: #5b6e87;
+      --primary: #0b69c7;
+      --primary-dark: #084d93;
+      --accent: #0ea58e;
+      --accent-dark: #0a7d6b;
+      --danger: #d63c4b;
+      --warning: #d97706;
+      --success: #15803d;
+      --border: #dce6f2;
+      --shadow: 0 12px 32px rgba(15, 35, 66, 0.08);
+      --shadow-sm: 0 4px 14px rgba(15, 35, 66, 0.05);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(11, 105, 199, 0.10), transparent 420px),
+        radial-gradient(circle at top left, rgba(14, 165, 142, 0.09), transparent 380px),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    /* الترويسة العصرية */
+    header.app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-media {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #d5e4f5;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(11, 105, 199, 0.22);
+      position: relative;
+    }
+
+    .brand-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-media.img-failed img {
+      display: none;
+    }
+
+    .brand-fallback {
+      display: none;
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-media.img-failed .brand-fallback {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand h1 {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .currency-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .currency-box select {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 105, 199, 0.25);
+    }
+
+    /* بانر صوري للمغسلة */
+    .laundry-showcase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .showcase-thumb {
+      width: 100%;
+      height: 112px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #e0effd, #dff7f2);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .showcase-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .laundry-showcase:hover .showcase-thumb img {
+      transform: scale(1.04);
+    }
+
+    .showcase-thumb.img-failed img {
+      display: none;
+    }
+
+    .showcase-fallback {
+      display: none;
+      text-align: center;
+      padding: 10px;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .showcase-thumb.img-failed .showcase-fallback {
+      display: block;
+    }
+
+    .showcase-content h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .showcase-content p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--accent-dark);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* البطاقات */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      transition: box-shadow 0.25s ease;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* شريط رابط الزبون */
+    .share-link-bar {
+      background: #f2f8ff;
+      border: 1px solid #c2dcf8;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .share-link-bar.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .share-link-bar label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .share-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .share-link-input {
+      flex: 1 1 320px;
+      background: #fff;
+      border: 1px solid #b5d2ef;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* النموذج */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fcfdff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 105, 199, 0.14);
+      background: #fff;
+    }
+
+    /* خيارات الدفع عبر التطبيق */
+    .payment-section {
+      margin-bottom: 22px;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .payment-option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1.5px solid var(--border);
+      background: #fafcff;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .payment-option:hover {
+      border-color: #9ec5ec;
+      background: #f4f9ff;
+    }
+
+    .payment-option.selected {
+      border-color: var(--primary);
+      background: #edf6ff;
+      box-shadow: 0 0 0 3px rgba(11, 105, 199, 0.12);
+    }
+
+    .payment-option input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .payment-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .payment-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* شبكة الخدمات مع صور وبدائل */
+    .services-section-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .service-item {
+      border: 1px solid var(--border);
+      background: #fafcff;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .service-item:hover {
+      transform: translateY(-2px);
+      border-color: #bdd7f2;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .service-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #e7f1fc, #e6f7f4);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .service-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .service-thumb.img-failed img {
+      display: none;
+    }
+
+    .service-fallback {
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: center;
+      padding: 4px;
+      line-height: 1.2;
+    }
+
+    .service-thumb.img-failed .service-fallback {
+      display: block;
+    }
+
+    .service-info h4 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .service-info span {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .qty-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .qty-input {
+      width: 46px;
+      text-align: center;
+      padding: 5px 4px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* صندوق الإجمالي */
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .summary-total {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* الأزرار */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(11, 105, 199, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 165, 142, 0.22);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    /* شريط البحث والتصفية والجدول */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .search-input {
+      min-width: 250px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-pending { background: #fff7ed; color: var(--warning); border: 1px solid #fed7aa; }
+    .badge-washing { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .badge-ready { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+    .badge-delivered { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+    .payment-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #eef6ff;
+      color: var(--primary-dark);
+      border: 1px solid #cde2f9;
+      margin-top: 4px;
+    }
+
+    .items-list-mini {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* وضع الزبون المباشر (?view=customer): إخفاء كامل لعناصر الإدارة والسجل والإحصائيات */
+    body.customer-mode .admin-only,
+    body.customer-mode .mode-switch,
+    body.customer-mode .stats-grid,
+    body.customer-mode #adminOrdersSection {
+      display: none !important;
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 14px 12px 48px;
+      }
+      header.app-header,
+      .card {
+        padding: 16px;
+      }
+      .laundry-showcase {
+        grid-template-columns: 1fr;
+      }
+      .showcase-thumb {
+        height: 150px;
+      }
+      .brand h1 {
+        font-size: 1.24rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- الترويسة -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-media" id="brandMediaBox">
+          <img
+            src="https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=240&q=80"
+            alt="شعار وعناية مغسلة Laundry Pro"
+            loading="lazy"
+            onerror="handleImageFallback(this, 'brandMediaBox')"
+          />
+          <div class="brand-fallback">LP</div>
+        </div>
+        <div>
+          <h1>Laundry Pro</h1>
+          <p id="headerSubtitle">نظام إدارة المغاسل والطلبات — لوحة الإدارة واستقبال الطلبات</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="currency-box">
+          <label for="currencySelect">العملة:</label>
+          <select id="currencySelect" aria-label="اختيار العملة">
+            <option value="SYP">ليرة سورية (ل.س)</option>
+            <option value="USD">دولار أمريكي ($)</option>
+          </select>
+        </div>
+
+        <div class="mode-switch" aria-label="تبديل وضع العرض">
+          <button type="button" class="mode-btn active" id="btnModeAdmin">لوحة الإدارة</button>
+          <button type="button" class="mode-btn" id="btnModeCustomerPreview">عرض الزبون</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- بطاقة تعريفية بصرية للمصبغة -->
+    <section class="laundry-showcase" aria-label="نبذة عن المصبغة">
+      <div class="showcase-thumb" id="showcaseThumbBox">
+        <img
+          src="https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=420&q=80"
+          alt="غسيل وعناية احترافية بالملابس"
+          loading="lazy"
+          onerror="handleImageFallback(this, 'showcaseThumbBox')"
+        />
+        <div class="showcase-fallback">عناية فائقة بالملابس</div>
+      </div>
+      <div class="showcase-content">
+        <h2>غسيل وكوي وتنظيف جاف بمعايير عالية</h2>
+        <p>
+          نوفر عناية دقيقة بالأقمشة والملابس اليومية والرسمية مع متابعة واضحة للطلبات،
+          وإمكانية الدفع عبر التطبيق بواسطة <strong>شام كاش</strong> أو <strong>سيريتل كاش</strong>
+          بالليرة السورية (ل.س) أو الدولار الأمريكي ($).
+        </p>
+      </div>
+    </section>
+
+    <!-- الإحصائيات (تظهر في الإدارة فقط) -->
+    <section class="stats-grid admin-only" id="statsSection">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الطلبات</div>
+        <div class="stat-value" id="statTotalOrders">0</div>
+        <div class="stat-sub">متصل بقاعدة البيانات</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">قيد المعالجة والغسيل</div>
+        <div class="stat-value" id="statActiveOrders">0</div>
+        <div class="stat-sub">بانتظار أو قيد التنفيذ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">جاهزة للتسليم</div>
+        <div class="stat-value" id="statReadyOrders">0</div>
+        <div class="stat-sub">بانتظار استلام الزبون</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الإيرادات</div>
+        <div class="stat-value" id="statTotalRevenue">0 ل.س</div>
+        <div class="stat-sub" id="statCurrencyLabel">بالعملة المختارة</div>
+      </div>
+    </section>
+
+    <!-- رسائل التنبيه -->
+    <div class="alert alert-success" id="alertSuccess" role="alert"></div>
+    <div class="alert alert-error" id="alertError" role="alert"></div>
+
+    <!-- قسم إدارة الرابط ونموذج الطلب -->
+    <section class="card" id="orderFormCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="formCardTitle">إنشاء طلب غسيل جديد</h2>
+          <p class="card-subtitle" id="formCardSubtitle">اختر الخدمات والكميات وطريقة الدفع وأدخل بيانات الزبون لإرسال الطلب</p>
+        </div>
+
+        <!-- زر نسخ رابط الزبون في لوحة الإدارة -->
+        <div class="admin-only">
+          <button type="button" class="btn btn-accent" id="btnCopyCustomerLink">
+            <span>🔗</span>
+            <span>نسخ رابط الزبون</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط عرض رابط الزبون المولّد ديناميكياً -->
+      <div class="share-link-bar admin-only" id="shareLinkBar">
+        <label for="customerShareLinkInput">رابط واجهة الزبون المباشر (يفتح نموذج طلب الزبون فقط دون أقسام الإدارة):</label>
+        <div class="share-link-row">
+          <input
+            type="text"
+            id="customerShareLinkInput"
+            class="share-link-input"
+            readonly
+            aria-label="رابط واجهة الزبون المباشر"
+          />
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyInputAgain">نسخ الرابط</button>
+          <a
+            id="openCustomerLinkAnchor"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline btn-sm"
+          >فتح الرابط</a>
+        </div>
+      </div>
+
+      <form id="orderForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="customerName">اسم الزبون *</label>
+            <input type="text" id="customerName" placeholder="مثال: سامر الخوري" required />
+          </div>
+
+          <div class="form-group">
+            <label for="customerPhone">رقم الجوال *</label>
+            <input type="tel" id="customerPhone" placeholder="مثال: 0933123456" required />
+          </div>
+
+          <div class="form-group">
+            <label for="serviceType">نوع الخدمة العامة</label>
+            <select id="serviceType">
+              <option value="غسيل وكوي">غسيل وكوي</option>
+              <option value="غسيل فقط">غسيل فقط</option>
+              <option value="كوي فقط">كوي فقط</option>
+              <option value="تنظيف جاف (Dry Clean)">تنظيف جاف (Dry Clean)</option>
+              <option value="مستعجل (خلال 24 ساعة)">مستعجل (خلال 24 ساعة)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pickupOption">طريقة الاستلام والتسليم</label>
+            <select id="pickupOption">
+              <option value="توصيل واستلام من المنزل">توصيل واستلام من المنزل</option>
+              <option value="حضور الزبون إلى المغسلة">حضور الزبون إلى المغسلة</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- طرق الدفع المتاحة عبر التطبيق (شام كاش وسيريتل كاش فقط) -->
+        <div class="payment-section">
+          <h3 class="services-section-title">طريقة الدفع عبر التطبيق *</h3>
+          <div class="payment-grid" id="paymentMethodGrid" role="radiogroup" aria-label="طريقة الدفع عبر التطبيق">
+            <label class="payment-option selected" data-payment="شام كاش">
+              <input type="radio" name="paymentMethod" value="شام كاش" checked />
+              <div>
+                <div class="payment-title">شام كاش</div>
+                <div class="payment-desc">دفع إلكتروني سريع عبر تطبيق شام كاش</div>
+              </div>
+            </label>
+
+            <label class="payment-option" data-payment="سيريتل كاش">
+              <input type="radio" name="paymentMethod" value="سيريتل كاش" />
+              <div>
+                <div class="payment-title">سيريتل كاش</div>
+                <div class="payment-desc">دفع إلكتروني مباشر عبر سيريتل كاش</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <h3 class="services-section-title">قائمة الملابس والخدمات</h3>
+        <div class="services-grid" id="servicesGrid"></div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+          <textarea id="orderNotes" rows="2" placeholder="مثال: إزالة بقعة، تعليق القمصان على علاقة، الاتصال قبل الوصول..."></textarea>
+        </div>
+
+        <div class="summary-box">
+          <div>
+            <div style="font-size: 0.88rem; color: var(--muted); font-weight: 700;">الإجمالي المستحق:</div>
+            <div class="summary-total" id="orderTotalDisplay">0 ل.س</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn btn-outline" id="btnResetForm">تفريغ الحقول</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitOrder">إرسال الطلب الآن</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- سجل الطلبات الخاص بالإدارة -->
+    <section class="card admin-only" id="adminOrdersSection">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">سجل الطلبات وإدارة الحالات</h2>
+          <p class="card-subtitle">متابعة الطلبات وطرق الدفع وتحديث الحالات أو الحذف مباشرة</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRefreshOrders">🔄 تحديث القائمة</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" id="statusFilterPills">
+          <button type="button" class="pill-btn active" data-status="ALL">الكل</button>
+          <button type="button" class="pill-btn" data-status="قيد الانتظار">قيد الانتظار</button>
+          <button type="button" class="pill-btn" data-status="قيد الغسيل">قيد الغسيل</button>
+          <button type="button" class="pill-btn" data-status="جاهز للتسليم">جاهز للتسليم</button>
+          <button type="button" class="pill-btn" data-status="تم التسليم">تم التسليم</button>
+        </div>
+
+        <input
+          type="search"
+          id="searchOrdersInput"
+          class="search-input"
+          placeholder="بحث باسم الزبون أو رقم الجوال أو رقم الطلب..."
+        />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>الزبون والجوال</th>
+              <th>الخدمة والتوصيل</th>
+              <th>تفاصيل القطع</th>
+              <th>طريقة الدفع</th>
+              <th>المبلغ</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr>
+              <td colspan="8" class="empty-state">جاري تحميل الطلبات من قاعدة البيانات...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_URL = "https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders.json";
+
+    // الأسعار الأساسية مخزنة بالدولار الأمريكي ($) مع التحويل المباشر لليرة السورية (ل.س)
+    const SERVICES = [
+      {
+        id: "thobe",
+        name: "ثوب",
+        priceUSD: 2.5,
+        badgeText: "ثوب",
+        img: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "shirt",
+        name: "قميص / بلوزة",
+        priceUSD: 2.0,
+        badgeText: "قميص",
+        img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "trousers",
+        name: "بنطلون",
+        priceUSD: 2.0,
+        badgeText: "بنطلون",
+        img: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "suit",
+        name: "بدلة كاملة",
+        priceUSD: 6.5,
+        badgeText: "بدلة",
+        img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "abaya",
+        name: "عباية / فستان",
+        priceUSD: 4.0,
+        badgeText: "عباية",
+        img: "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "blanket",
+        name: "بطانية / لحاف",
+        priceUSD: 8.0,
+        badgeText: "بطانية",
+        img: "https://images.unsplash.com/photo-1522771739844-6a9f6dd5f108?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "towels",
+        name: "مناشف وبياضات",
+        priceUSD: 3.0,
+        badgeText: "مناشف",
+        img: "https://images.unsplash.com/photo-1583845112239-97ef1341b271?auto=format&fit=crop&w=220&q=75"
+      },
+      {
+        id: "carpet",
+        name: "سجادة صغيرة",
+        priceUSD: 9.0,
+        badgeText: "سجادة",
+        img: "https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=220&q=75"
+      }
+    ];
+
+    // العملات المتاحة حصراً: الليرة السورية (ل.س) والدولار الأمريكي ($)
+    const CURRENCIES = {
+      SYP: { code: "SYP", symbol: "ل.س", label: "ليرة سورية", rateFromUSD: 14500 },
+      USD: { code: "USD", symbol: "$", label: "دولار أمريكي", rateFromUSD: 1 }
+    };
+
+    // طرق الدفع المتاحة حصراً: شام كاش وسيريتل كاش
+    const ALLOWED_PAYMENT_METHODS = ["شام كاش", "سيريتل كاش"];
+
+    const STATUS_OPTIONS = ["قيد الانتظار", "قيد الغسيل", "جاهز للتسليم", "تم التسليم"];
+
+    let ordersCache = [];
+    let activeStatusFilter = "ALL";
+    let searchQuery = "";
+    let currentCurrency = CURRENCIES[localStorage.getItem("lp_currency_v2")] ? localStorage.getItem("lp_currency_v2") : "SYP";
+
+    const servicesGrid = document.getElementById("servicesGrid");
+    const currencySelect = document.getElementById("currencySelect");
+    const orderTotalDisplay = document.getElementById("orderTotalDisplay");
+    const orderForm = document.getElementById("orderForm");
+    const ordersTableBody = document.getElementById("ordersTableBody");
+    const alertSuccess = document.getElementById("alertSuccess");
+    const alertError = document.getElementById("alertError");
+    const btnCopyCustomerLink = document.getElementById("btnCopyCustomerLink");
+    const btnCopyInputAgain = document.getElementById("btnCopyInputAgain");
+    const shareLinkBar = document.getElementById("shareLinkBar");
+    const customerShareLinkInput = document.getElementById("customerShareLinkInput");
+    const openCustomerLinkAnchor = document.getElementById("openCustomerLinkAnchor");
+    const btnModeAdmin = document.getElementById("btnModeAdmin");
+    const btnModeCustomerPreview = document.getElementById("btnModeCustomerPreview");
+
+    function handleImageFallback(imgEl, containerId) {
+      const box = document.getElementById(containerId);
+      if (box) {
+        box.classList.add("img-failed");
+      }
+      if (imgEl) {
+        imgEl.onerror = null;
+      }
+    }
+
+    function showAlert(type, message) {
+      const target = type === "success" ? alertSuccess : alertError;
+      const other = type === "success" ? alertError : alertSuccess;
+      other.classList.remove("show");
+      target.textContent = message;
+      target.classList.add("show");
+      clearTimeout(target._timer);
+      target._timer = setTimeout(() => {
+        target.classList.remove("show");
+      }, 4500);
+    }
+
+    function formatMoneyFromUSD(amountUSD, currencyCode = currentCurrency) {
+      const curr = CURRENCIES[currencyCode] || CURRENCIES.SYP;
+      const converted = (Number(amountUSD) || 0) * curr.rateFromUSD;
+      if (curr.code === "SYP") {
+        const roundedSYP = Math.round(converted / 100) * 100;
+        return `${roundedSYP.toLocaleString("en-US")} ${curr.symbol}`;
+      }
+      return `${converted.toFixed(2)} ${curr.symbol}`;
+    }
+
+    function isCustomerQueryParam() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("view") === "customer";
+    }
+
+    // توليد رابط الزبون ديناميكياً من window.location.origin + window.location.pathname + ?view=customer
+    function buildCustomerDirectUrl() {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      return `${baseUrl}?view=customer`;
+    }
+
+    async function copyCustomerDirectLink() {
+      const link = buildCustomerDirectUrl();
+      customerShareLinkInput.value = link;
+      openCustomerLinkAnchor.href = link;
+      shareLinkBar.classList.add("visible");
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(link);
+        } else {
+          customerShareLinkInput.select();
+          customerShareLinkInput.setSelectionRange(0, link.length);
+          document.execCommand("copy");
+        }
+        showAlert("success", "تم نسخ رابط واجهة الزبون المباشر إلى الحافظة بنجاح.");
+      } catch (err) {
+        customerShareLinkInput.select();
+        showAlert("success", "تم توليد رابط الزبون بالأسفل؛ يمكنك نسخه مباشرة.");
+      }
+    }
+
+    function applyViewMode(customerMode) {
+      if (customerMode) {
+        document.body.classList.add("customer-mode");
+        document.getElementById("headerSubtitle").textContent = "نموذج طلب الزبون — أرسل طلبك بسهولة";
+        document.getElementById("formCardTitle").textContent = "نموذج طلب الزبون";
+        document.getElementById("formCardSubtitle").textContent = "أدخل بياناتك واختر القطع وطريقة الدفع لإرسال طلبك";
+        btnModeCustomerPreview.classList.add("active");
+        btnModeAdmin.classList.remove("active");
+      } else {
+        document.body.classList.remove("customer-mode");
+        document.getElementById("headerSubtitle").textContent = "نظام إدارة المغاسل والطلبات — لوحة الإدارة واستقبال الطلبات";
+        document.getElementById("formCardTitle").textContent = "إنشاء طلب غسيل جديد";
+        document.getElementById("formCardSubtitle").textContent = "اختر الخدمات والكميات وطريقة الدفع وأدخل بيانات الزبون لإرسال الطلب";
+        btnModeAdmin.classList.add("active");
+        btnModeCustomerPreview.classList.remove("active");
+      }
+    }
+
+    function getSelectedPaymentMethod() {
+      const checked = document.querySelector('input[name="paymentMethod"]:checked');
+      const val = checked ? checked.value : "شام كاش";
+      return ALLOWED_PAYMENT_METHODS.includes(val) ? val : "شام كاش";
+    }
+
+    function initPaymentCards() {
+      const labels = document.querySelectorAll("#paymentMethodGrid .payment-option");
+      labels.forEach((lbl) => {
+        const radio = lbl.querySelector('input[type="radio"]');
+        lbl.addEventListener("click", () => {
+          if (radio) radio.checked = true;
+          labels.forEach((item) => item.classList.remove("selected"));
+          lbl.classList.add("selected");
+        });
+      });
+    }
+
+    function renderServices() {
+      servicesGrid.innerHTML = SERVICES.map((srv, idx) => {
+        const thumbId = `srvThumb_${srv.id}_${idx}`;
+        return `
+          <div class="service-item" data-service-id="${srv.id}">
+            <div class="service-left">
+              <div class="service-thumb" id="${thumbId}">
+                <img
+                  src="${srv.img}"
+                  alt="${srv.name}"
+                  loading="lazy"
+                  onerror="handleImageFallback(this, '${thumbId}')"
+                />
+                <div class="service-fallback">${srv.badgeText}</div>
+              </div>
+              <div class="service-info">
+                <h4>${srv.name}</h4>
+                <span class="service-price-label">${formatMoneyFromUSD(srv.priceUSD)}</span>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn btn-minus" aria-label="إنقاص ${srv.name}">-</button>
+              <input
+                type="number"
+                min="0"
+                max="200"
+                value="0"
+                class="qty-input"
+                data-id="${srv.id}"
+                aria-label="كمية ${srv.name}"
+              />
+              <button type="button" class="qty-btn btn-plus" aria-label="زيادة ${srv.name}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      servicesGrid.querySelectorAll(".service-item").forEach((item) => {
+        const input = item.querySelector(".qty-input");
+        const minusBtn = item.querySelector(".btn-minus");
+        const plusBtn = item.querySelector(".btn-plus");
+
+        minusBtn.addEventListener("click", () => {
+          const val = Math.max(0, (parseInt(input.value, 10) || 0) - 1);
+          input.value = val;
+          updateOrderTotal();
+        });
+
+        plusBtn.addEventListener("click", () => {
+          const val = Math.min(200, (parseInt(input.value, 10) || 0) + 1);
+          input.value = val;
+          updateOrderTotal();
+        });
+
+        input.addEventListener("input", () => {
+          if ((parseInt(input.value, 10) || 0) < 0) input.value = 0;
+          updateOrderTotal();
+        });
+      });
+    }
+
+    function getSelectedItems() {
+      const selected = [];
+      servicesGrid.querySelectorAll(".qty-input").forEach((input) => {
+        const qty = parseInt(input.value, 10) || 0;
+        if (qty > 0) {
+          const srv = SERVICES.find((s) => s.id === input.dataset.id);
+          if (srv) {
+            selected.push({
+              id: srv.id,
+              name: srv.name,
+              qty,
+              unitPriceUSD: srv.priceUSD,
+              subtotalUSD: Number((srv.priceUSD * qty).toFixed(2))
+            });
+          }
+        }
+      });
+      return selected;
+    }
+
+    function calculateTotalUSD() {
+      const items = getSelectedItems();
+      const itemsSumUSD = items.reduce((acc, item) => acc + item.subtotalUSD, 0);
+      const serviceType = document.getElementById("serviceType").value;
+      const pickupOption = document.getElementById("pickupOption").value;
+
+      let extraUSD = 0;
+      if (serviceType.includes("مستعجل")) extraUSD += 1.5;
+      if (serviceType.includes("تنظيف جاف")) extraUSD += Number((itemsSumUSD * 0.25).toFixed(2));
+      if (pickupOption.includes("توصيل") && itemsSumUSD > 0) extraUSD += 1.0;
+
+      return Number((itemsSumUSD + extraUSD).toFixed(2));
+    }
+
+    function updateOrderTotal() {
+      const totalUSD = calculateTotalUSD();
+      orderTotalDisplay.textContent = formatMoneyFromUSD(totalUSD);
+    }
+
+    function resetForm() {
+      orderForm.reset();
+      const firstRadio = document.querySelector('input[name="paymentMethod"][value="شام كاش"]');
+      if (firstRadio) firstRadio.checked = true;
+      document.querySelectorAll("#paymentMethodGrid .payment-option").forEach((lbl, idx) => {
+        lbl.classList.toggle("selected", idx === 0);
+      });
+      servicesGrid.querySelectorAll(".qty-input").forEach((input) => {
+        input.value = "0";
+      });
+      updateOrderTotal();
+    }
+
+    async function fetchOrders() {
+      if (document.body.classList.contains("customer-mode")) return;
+      try {
+        const res = await fetch(DB_URL);
+        if (!res.ok) throw new Error("فشل الاتصال بقاعدة البيانات");
+        const data = await res.json();
+        if (!data) {
+          ordersCache = [];
+        } else {
+          ordersCache = Object.entries(data).map(([firebaseKey, val]) => ({
+            firebaseKey,
+            ...val
+          })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        renderStats();
+        renderOrdersTable();
+      } catch (err) {
+        ordersTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-state" style="color: var(--danger);">
+              تعذر جلب الطلبات من قاعدة البيانات. تحقق من الاتصال بالإنترنت.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderStats() {
+      const totalOrders = ordersCache.length;
+      const activeOrders = ordersCache.filter(
+        (o) => o.status === "قيد الانتظار" || o.status === "قيد الغسيل"
+      ).length;
+      const readyOrders = ordersCache.filter((o) => o.status === "جاهز للتسليم").length;
+      const totalRevenueUSD = ordersCache.reduce(
+        (sum, o) => sum + (Number(o.totalUSD) || 0),
+        0
+      );
+
+      document.getElementById("statTotalOrders").textContent = totalOrders;
+      document.getElementById("statActiveOrders").textContent = activeOrders;
+      document.getElementById("statReadyOrders").textContent = readyOrders;
+      document.getElementById("statTotalRevenue").textContent = formatMoneyFromUSD(totalRevenueUSD);
+      document.getElementById("statCurrencyLabel").textContent =
+        CURRENCIES[currentCurrency]?.label || "العملة المختارة";
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "قيد الانتظار": return "badge-pending";
+        case "قيد الغسيل": return "badge-washing";
+        case "جاهز للتسليم": return "badge-ready";
+        case "تم التسليم": return "badge-delivered";
+        default: return "badge-pending";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderOrdersTable() {
+      const filtered = ordersCache.filter((order) => {
+        const matchesStatus = activeStatusFilter === "ALL" || order.status === activeStatusFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          String(order.orderNumber || "").toLowerCase().includes(q) ||
+          String(order.customerName || "").toLowerCase().includes(q) ||
+          String(order.customerPhone || "").toLowerCase().includes(q) ||
+          String(order.paymentMethod || "").toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        ordersTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-state">لا توجد طلبات مطابقة للبحث أو التصفية الحالية.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      ordersTableBody.innerHTML = filtered.map((order) => {
+        const itemsHtml = Array.isArray(order.items) && order.items.length
+          ? order.items.map((i) => `${escapeHtml(i.name)} (${i.qty})`).join("، ")
+          : "خدمة عامة";
+
+        const statusOptionsHtml = STATUS_OPTIONS.map(
+          (st) => `<option value="${st}" ${order.status === st ? "selected" : ""}>${st}</option>`
+        ).join("");
+
+        const paymentLabel = ALLOWED_PAYMENT_METHODS.includes(order.paymentMethod)
+          ? order.paymentMethod
+          : "شام كاش";
+
+        return `
+          <tr data-key="${escapeHtml(order.firebaseKey)}">
+            <td><strong>#${escapeHtml(order.orderNumber || order.firebaseKey.slice(-6))}</strong></td>
+            <td>
+              <div><strong>${escapeHtml(order.customerName)}</strong></div>
+              <div class="items-list-mini">${escapeHtml(order.customerPhone)}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(order.serviceType)}</div>
+              <div class="items-list-mini">${escapeHtml(order.pickupOption)}</div>
+            </td>
+            <td>
+              <div>${itemsHtml}</div>
+              ${order.notes ? `<div class="items-list-mini">ملاحظة: ${escapeHtml(order.notes)}</div>` : ""}
+            </td>
+            <td>
+              <span class="payment-badge">${escapeHtml(paymentLabel)}</span>
+            </td>
+            <td><strong>${formatMoneyFromUSD(order.totalUSD || 0)}</strong></td>
+            <td>
+              <span class="badge ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status || "قيد الانتظار")}</span>
+              <div style="margin-top: 6px;">
+                <select class="status-select" data-key="${escapeHtml(order.firebaseKey)}" aria-label="تغيير حالة الطلب">
+                  ${statusOptionsHtml}
+                </select>
+              </div>
+            </td>
+            <td>
+              <button type="button" class="btn btn-danger btn-delete-order" data-key="${escapeHtml(order.firebaseKey)}">
+                حذف
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      ordersTableBody.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const key = e.target.dataset.key;
+          const newStatus = e.target.value;
+          await updateOrderStatus(key, newStatus);
+        });
+      });
+
+      ordersTableBody.querySelectorAll(".btn-delete-order").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const key = e.target.dataset.key;
+          if (confirm("هل أنت متأكد من حذف هذا الطلب نهائياً؟")) {
+            await deleteOrder(key);
+          }
+        });
+      });
+    }
+
+    async function updateOrderStatus(firebaseKey, status) {
+      const singleOrderUrl = `https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders/${firebaseKey}.json`;
+      try {
+        const res = await fetch(singleOrderUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status })
+        });
+        if (!res.ok) throw new Error("فشل تحديث الحالة");
+        showAlert("success", `تم تحديث حالة الطلب إلى "${status}".`);
+        await fetchOrders();
+      } catch (err) {
+        showAlert("error", "حدث خطأ أثناء تحديث حالة الطلب.");
+      }
+    }
+
+    async function deleteOrder(firebaseKey) {
+      const singleOrderUrl = `https://laundry-pro-c1588-default-rtdb.firebaseio.com/orders/${firebaseKey}.json`;
+      try {
+        const res = await fetch(singleOrderUrl, { method: "DELETE" });
+        if (!res.ok) throw new Error("فشل حذف الطلب");
+        showAlert("success", "تم حذف الطلب من قاعدة البيانات.");
+        await fetchOrders();
+      } catch (err) {
+        showAlert("error", "حدث خطأ أثناء حذف الطلب.");
+      }
+    }
+
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const customerName = document.getElementById("customerName").value.trim();
+      const customerPhone = document.getElementById("customerPhone").value.trim();
+      const serviceType = document.getElementById("serviceType").value;
+      const pickupOption = document.getElementById("pickupOption").value;
+      const paymentMethod = getSelectedPaymentMethod();
+      const notes = document.getElementById("orderNotes").value.trim();
+      const items = getSelectedItems();
+      const totalUSD = calculateTotalUSD();
+
+      if (!customerName || !customerPhone) {
+        showAlert("error", "يرجى إدخال اسم الزبون ورقم الجوال.");
+        return;
+      }
+
+      if (items.length === 0) {
+        showAlert("error", "يرجى اختيار قطعة واحدة على الأقل وتحديد الكمية.");
+        return;
+      }
+
+      const orderNumber = `LP-${Math.floor(100000 + Math.random() * 900000)}`;
+      const payload = {
+        orderNumber,
+        customerName,
+        customerPhone,
+        serviceType,
+        pickupOption,
+        paymentMethod,
+        currency: currentCurrency,
+        items,
+        notes,
+        totalUSD,
+        status: "قيد الانتظار",
+        createdAt: Date.now()
+      };
+
+      const submitBtn = document.getElementById("btnSubmitOrder");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الإرسال...";
+
+      try {
+        const res = await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("فشل حفظ الطلب");
+
+        resetForm();
+        showAlert("success", `تم إرسال الطلب بنجاح (${paymentMethod})! رقم الطلب: ${orderNumber}`);
+        if (!document.body.classList.contains("customer-mode")) {
+          await fetchOrders();
+        }
+      } catch (err) {
+        showAlert("error", "تعذر إرسال الطلب إلى قاعدة البيانات. حاول مرة أخرى.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "إرسال الطلب الآن";
+      }
+    });
+
+    currencySelect.value = currentCurrency;
+    currencySelect.addEventListener("change", (e) => {
+      const nextCurr = e.target.value;
+      currentCurrency = CURRENCIES[nextCurr] ? nextCurr : "SYP";
+      localStorage.setItem("lp_currency_v2", currentCurrency);
+      renderServices();
+      updateOrderTotal();
+      if (!document.body.classList.contains("customer-mode")) {
+        renderStats();
+        renderOrdersTable();
+      }
+    });
+
+    document.getElementById("serviceType").addEventListener("change", updateOrderTotal);
+    document.getElementById("pickupOption").addEventListener("change", updateOrderTotal);
+    document.getElementById("btnResetForm").addEventListener("click", resetForm);
+    document.getElementById("btnRefreshOrders").addEventListener("click", fetchOrders);
+
+    btnCopyCustomerLink.addEventListener("click", copyCustomerDirectLink);
+    btnCopyInputAgain.addEventListener("click", copyCustomerDirectLink);
+
+    btnModeAdmin.addEventListener("click", () => {
+      applyViewMode(false);
+      fetchOrders();
+    });
+
+    btnModeCustomerPreview.addEventListener("click", () => {
+      applyViewMode(true);
+    });
+
+    document.getElementById("statusFilterPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#statusFilterPills .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeStatusFilter = btn.dataset.status;
+      renderOrdersTable();
+    });
+
+    document.getElementById("searchOrdersInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderOrdersTable();
+    });
+
+    // تهيئة الصفحة عند التحميل
+    initPaymentCards();
+    renderServices();
+    updateOrderTotal();
+
+    const initialCustomerMode = isCustomerQueryParam();
+    applyViewMode(initialCustomerMode);
+
+    if (!initialCustomerMode) {
+      const initialShareUrl = buildCustomerDirectUrl();
+      customerShareLinkInput.value = initialShareUrl;
+      openCustomerLinkAnchor.href = initialShareUrl;
+      fetchOrders();
+    }
+  </script>
+</body>
+</html>
