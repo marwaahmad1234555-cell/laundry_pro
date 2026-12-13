@@ -1,0 +1,27 @@
+{
+  "name": "White Laundry — وايت لاندري | لوحة الإدارة والطلبات",
+  "short_name": "إدارة وايت لاندري",
+  "description": "لوحة الإدارة لإدارة طلبات المغسلة والستائر وحالات التنفيذ وتأكيد التحصيل",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#fbf9f4",
+  "theme_color": "#0c1d36",
+  "icons": [
+    {
+      "src": "./logo",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
